@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TACTICAL ARMORY // 現代槍械與戰術射擊知識庫</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-brand">
+      <span class="brand-tag">ARMORY // DB</span>
+      <h1>戰術彈道與槍械知識庫</h1>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-btn active" data-tab="arsenal">槍械圖鑑庫</button>
+      <button class="nav-btn" data-tab="ballistics">彈道與 TTK 計算機</button>
+      <button class="nav-btn" data-tab="recoil">後座力與彈道模擬</button>
+      <button class="nav-btn" data-tab="tactics">CQB 戰術與射擊原理</button>
+      <button class="nav-btn" data-tab="quiz">知識隨堂測驗</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 1. 槍械圖鑑庫 -->
+    <section id="tab-arsenal" class="tab-panel active">
+      <div class="section-header">
+        <div>
+          <h2>輕武器圖鑑與規格檢索</h2>
+          <p class="muted">收錄現代制式槍械之運作原理、口徑規格、彈道特性與實戰定位，支援雙槍並排對比。</p>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="weapon-search" placeholder="搜尋槍名或口徑 (如 5.56)..." />
+          <select id="category-filter">
+            <option value="ALL">全部槍種</option>
+            <option value="突擊步槍">突擊步槍 (AR)</option>
+            <option value="衝鋒槍">衝鋒槍 (SMG)</option>
+            <option value="精確射手/狙擊槍">精確射手 / 狙擊槍</option>
+            <option value="戰鬥霰彈槍">戰鬥霰彈槍 (SG)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 雙槍對比面板 -->
+      <div id="compare-drawer" class="compare-drawer hidden">
+        <div class="compare-header">
+          <h3>雙槍規格並排比較</h3>
+          <button id="clear-compare" class="btn-outline-sm">清除比較</button>
+        </div>
+        <div id="compare-grid" class="compare-grid"></div>
+      </div>
+
+      <div id="weapons-grid" class="weapons-grid"></div>
+    </section>
+
+    <!-- 2. 彈道與 TTK 計算機 -->
+    <section id="tab-ballistics" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>彈道衰減與 TTK（擊殺時間）模擬計算機</h2>
+          <p class="muted">根據槍口初速、動能距離衰減與不同等級防彈護甲，計算實際命中所需發數（BTK）與時間（TTK）。</p>
+        </div>
+      </div>
+
+      <div class="calc-layout">
+        <div class="card control-card">
+          <h3>交戰參數設定</h3>
+          <div class="form-group">
+            <label for="calc-weapon">選擇測試槍械</label>
+            <select id="calc-weapon"></select>
+          </div>
+          <div class="form-group">
+            <label for="calc-distance">交戰距離：<strong id="dist-val">50</strong> 公尺 (m)</label>
+            <input type="range" id="calc-distance" min="5" max="400" step="5" value="50" />
+          </div>
+          <div class="form-group">
+            <label for="calc-armor">目標防護等級</label>
+            <select id="calc-armor">
+              <option value="none">無護甲 (0 級 / 目標血量 100)</option>
+              <option value="kevlar">NIJ IIIA 軟質防彈衣 (減傷 25%)</option>
+              <option value="plate3">NIJ III 輕型防彈插板 (減傷 45%)</option>
+              <option value="plate4">NIJ IV 重型陶瓷插板 (減傷 65%)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="calc-zone">命中部位</label>
+            <select id="calc-zone">
+              <option value="chest">上軀幹 / 胸腔 (1.0x 基準傷害)</option>
+              <option value="head">頭部要害 (2.5x 暴擊倍率，無視部分軟甲)</option>
+              <option value="limb">四肢 (0.75x 傷害，無護甲覆蓋)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card result-card">
+          <h3>彈道結算報告</h3>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <span class="kpi-label">單發實際傷害</span>
+              <span class="kpi-value" id="res-damage">0</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">擊殺所需發數 (BTK)</span>
+              <span class="kpi-value" id="res-btk">0 發</span>
+            </div>
+            <div class="kpi-box highlight">
+              <span class="kpi-label">理論擊殺時間 (TTK)</span>
+              <span class="kpi-value" id="res-ttk">0 ms</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">子彈飛行時間</span>
+              <span class="kpi-value" id="res-flight">0 ms</span>
+            </div>
+          </div>
+          <div id="ballistic-note" class="info-callout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 後座力與彈道模擬 -->
+    <section id="tab-recoil" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>後座力模式（Recoil Pattern）與彈著點視覺化</h2>
+          <p class="muted">觀察不同槍械在連續射擊時的槍口上跳與水平擺動規律，學習反向壓槍（Recoil Control）軌跡。</p>
+        </div>
+      </div>
+
+      <div class="recoil-layout">
+        <div class="card">
+          <h3>模擬器控制台</h3>
+          <div class="form-group">
+            <label for="recoil-weapon">選擇槍械</label>
+            <select id="recoil-weapon"></select>
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="show-compensation" checked />
+              顯示「反向壓槍」滑鼠移動補償線（綠色圓點）
+            </label>
+          </div>
+          <div class="btn-row">
+            <button id="btn-burst" class="btn-primary">模擬 15 發連射</button>
+            <button id="btn-reset-target" class="btn-outline">清除靶紙</button>
+          </div>
+          <div id="recoil-analysis" class="info-callout" style="margin-top: 16px;"></div>
+        </div>
+
+        <div class="card canvas-card">
+          <canvas id="recoilCanvas" width="460" height="460"></canvas>
+          <div class="canvas-legend">
+            <span><i class="dot red"></i> 實際彈著點 (第 1→15 發)</span>
+            <span><i class="dot green"></i> 建議壓槍補償方向</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CQB 戰術與射擊原理 -->
+    <section id="tab-tactics" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>CQB 室內近戰與射擊物理學</h2>
+          <p class="muted">理解掩體幾何優勢、急停（Counter-Strafing）與分段切角（Slicing the Pie）的核心觀念。</p>
+        </div>
+      </div>
+
+      <!-- 互動式幾何視野演示 -->
+      <div class="card geometry-card">
+        <div class="geo-header">
+          <div>
+            <h3>互動演示：掩體距離優勢（Angle Advantage / 幾何視野法則）</h3>
+            <p class="muted">拖曳滑桿改變「藍方」與牆角的距離，觀察為何<strong>遠離掩體的一方會先看到貼牆的一方</strong>。</p>
+          </div>
+          <div class="geo-controls">
+            <label>藍方離牆距離：<strong id="geo-dist-label">140</strong> cm</label>
+            <input type="range" id="geo-slider" min="30" max="200" value="140" />
+          </div>
+        </div>
+        <canvas id="geometryCanvas" width="880" height="280"></canvas>
+        <p id="geo-explanation" class="geo-caption"></p>
+      </div>
+
+      <div id="tactics-grid" class="tactics-grid"></div>
+    </section>
+
+    <!-- 5. 知識隨堂測驗 -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>槍械原理與戰術觀念隨堂測驗</h2>
+          <p class="muted">測試你對口徑動能、護甲穿透、後座力控制與 CQB 走位的掌握程度。</p>
+        </div>
+      </div>
+
+      <div class="card quiz-card" id="quiz-container"></div>
+    </section>
+  </main>
+
+  <!-- 武器詳情彈窗 -->
+  <div id="weapon-modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="close-modal" class="modal-close">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 傳統循序載入：完全不依賴伺服器，雙擊 index.html 即可離線運作 -->
+  <script src="data/weapons.js"></script>
+  <script src="data/tactics.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
